@@ -29,6 +29,12 @@ public class ProductoController {
         return productoService.buscarNombre(nombre);
     }
 
+    @GetMapping("/buscarid/{id}")
+    public Producto obtenerNombre(@PathVariable long id){
+        return productoService.obtenerPorId(id);
+    }
+
+
     @PostMapping("/crear")
     public Producto crearPro(@RequestBody Producto producto){
         return productoService.guardarProducto(producto);

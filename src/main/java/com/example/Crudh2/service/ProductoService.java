@@ -1,6 +1,8 @@
 package com.example.Crudh2.service;
 
 import com.example.Crudh2.dto.ProductoDTO;
+import com.example.Crudh2.exception.BadRequestException;
+import com.example.Crudh2.exception.ResouceNotFoundException;
 import com.example.Crudh2.repository.Producto;
 import com.example.Crudh2.repository.ProductoReposity;
 import com.example.Crudh2.util.ProductoMapper;
@@ -23,7 +25,26 @@ public class ProductoService {
         return productoReposity.findAll();
     }
 
+    public Producto obtenerPorId(Long id){
+        Producto producto = productoReposity.findById(id).orElse(null);
+
+        if (producto ==null){
+            throw new ResouceNotFoundException("id no encontrado");
+        }
+
+        return  producto;
+    }
+
+
     public Producto guardarProducto(Producto producto){
+
+        if (producto.getNombre() == null || producto.getNombre().isBlank()) {
+            throw new BadRequestException("El nombre no puede estar vaio");
+        }
+        if (producto.getPrecio() < 0 ){
+            throw new BadRequestException("El precio no puede ser negativo");
+
+        }
         return productoReposity.save(producto);
     }
 
@@ -41,6 +62,7 @@ public class ProductoService {
 
     public void eliminarProducto(Long id) {
 
+
         productoReposity.deleteById(id);
     }
 
@@ -56,9 +78,9 @@ public class ProductoService {
 
 
     public ProductoDTO guardarProducto(ProductoDTO dto) {
-        Producto entidad = productoMapper.toEntity(dto);
+        Producto entidad = productoMapper.DtoToProducto(dto);
         Producto guardado = productoReposity.save(entidad);
-        return productoMapper.toDto(guardado);
+        return productoMapper.ProductotoDto(guardado);
     }
 
 }
